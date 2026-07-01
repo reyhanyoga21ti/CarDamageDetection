@@ -3,7 +3,12 @@ import os
 import shutil
 
 
-model = YOLO("best.pt")
+MODEL_PATH = "best.pt"
+
+if not os.path.exists(MODEL_PATH):
+    raise FileNotFoundError("best.pt tidak ditemukan")
+
+model = YOLO(MODEL_PATH)
 
 
 def detect(image_path):
@@ -17,21 +22,12 @@ def detect(image_path):
         exist_ok=True
     )
 
-
     filename = os.path.basename(image_path)
 
-
-    # lokasi hasil YOLO
     saved_dir = results[0].save_dir
 
+    source = os.path.join(saved_dir, filename)
 
-    source = os.path.join(
-        saved_dir,
-        filename
-    )
-
-
-    # lokasi Flask
     destination = os.path.join(
         "static",
         "results",
@@ -39,56 +35,24 @@ def detect(image_path):
         filename
     )
 
+    os.makedirs(os.path.dirname(destination), exist_ok=True)
 
-    os.makedirs(
-        os.path.dirname(destination),
-        exist_ok=True
-    )
+    shutil.copy(source, destination)
 
-
-    shutil.copy(
-        source,
-        destination
-    )
-
-
-    # ambil hasil deteksi
     detections = []
 
+    for box in results[0].boxes:
 
-    boxes = results[0].boxes
-
-
-    for box in boxes:
-
-        class_id = int(
-            box.cls[0]
-        )
-
-        confidence = float(
-            box.conf[0]
-        )
-
-
+        class_id = int(box.cls[0])
+        confidence = float(box.conf[0])
         class_name = model.names[class_id]
 
-
         detections.append({
-
             "class": class_name,
-
-            "confidence": round(
-                confidence * 100,
-                2
-            )
-
+            "confidence": round(confidence * 100, 2)
         })
 
-
     return {
-
         "image": "results/predict/" + filename,
-
         "detections": detections
-
     }
