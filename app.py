@@ -15,84 +15,46 @@ os.makedirs(
 )
 
 
-
 @app.route("/")
 def home():
-
-    return render_template(
-        "index.html"
-    )
-
+    return render_template("index.html")
 
 
 @app.route("/predict", methods=["POST"])
 def predict():
 
-
     if "image" not in request.files:
-
-        return render_template(
-            "index.html"
-        )
-
-
+        return render_template("index.html")
 
     image = request.files["image"]
 
-
-
     if image.filename == "":
-
-        return render_template(
-            "index.html"
-        )
+        return render_template("index.html")
 
 
-
-    filename = secure_filename(
-        image.filename
-    )
-
-
+    filename = secure_filename(image.filename)
 
     filepath = os.path.join(
         UPLOAD_FOLDER,
         filename
     )
 
-
-
     image.save(filepath)
 
 
-
-    print("=" * 50)
-    print("Image saved:", filepath)
-    print("=" * 50)
-
-
-
-    # menjalankan YOLO
     result = detect(filepath)
 
 
-
     return render_template(
-
         "index.html",
-
         result_image=result["image"],
-
         detections=result["detections"]
-
     )
-
-
 
 
 if __name__ == "__main__":
 
-
     app.run(
-        debug=True
+        host="0.0.0.0",
+        port=int(os.environ.get("PORT", 5000))
     )
