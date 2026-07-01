@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Car Damage Detection</title>
+
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+</head>
+
+
+<body>
+
+
+<div class="container">
+
+
+    <h1>🚗 Car Damage Detection Using YOLOv8</h1>
+
+
+    <p class="subtitle">
+        Upload an image of your vehicle to detect damage automatically.
+    </p>
+
+
+
+
+    <form action="/predict" method="POST" enctype="multipart/form-data">
+
+
+        <div class="upload-box">
+
+
+            <input
+
+                type="file"
+
+                id="image"
+
+                name="image"
+
+                accept="image/*"
+
+                required
+
+            >
+
+
+
+            <p id="filename">
+
+                No image selected
+
+            </p>
+
+
+
+        </div>
+
+
+
+
+        <button type="submit">
+
+            Detect Damage
+
+        </button>
+
+
+
+    </form>
+
+
+
+
+
+
+
+    {% if result_image %}
+
+
+
+    <div class="result-box">
+
+
+        <h2>Detection Result</h2>
+
+
+
+
+        <img
+
+            src="{{ url_for('static', filename=result_image) }}"
+
+            width="500"
+
+            alt="Detection Result"
+
+        >
+
+
+
+
+
+
+        <h3>Damage Found:</h3>
+
+
+
+
+        {% if detections %}
+
+
+
+            {% for item in detections %}
+
+
+
+            <div class="damage-item">
+
+
+                🚗 <b>{{ item.class }}</b>
+
+
+                <br>
+
+
+                Confidence:
+
+                {{ item.confidence }}%
+
+
+
+            </div>
+
+
+
+            {% endfor %}
+
+
+
+
+
+            <h3>
+
+                Total Damage:
+
+                {{ detections|length }}
+
+            </h3>
+
+
+
+
+        {% else %}
+
+
+
+            <p>
+
+                No damage detected
+
+            </p>
+
+
+
+        {% endif %}
+
+
+
+
+    </div>
+
+
+
+
+    {% endif %}
+
+
+
+
+
+
+</div>
+
+
+
+
+
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+
+
+
+</body>
+
+</html>
